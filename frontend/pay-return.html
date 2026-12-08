@@ -25,12 +25,49 @@
 <script>
 const ar=()=>HZ.lang==='ar';
 function q(k){ return new URLSearchParams(location.search).get(k); }
+// EasyKash returns ?status=success|pending|failed&customerReference=<intent>&voucher=<cash code>.
+// Those query values are only hints (anyone can type them): the page asks our server,
+// which asks EasyKash's inquiry API, and only that answer decides what we show.
+let EK=null;   // {status, settled, voucher, method}
+async function easykashCheck(){
+  const ref=q('customerReference'); if(!ref) return;
+  for(let i=0;i<5;i++){
+    try{ EK=await (await fetch('/api/pay/easykash/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref})})).json(); }
+    catch(e){ EK={status:'UNKNOWN'}; }
+    if(EK && (EK.settled || ['FAILED','EXPIRED','CANCELED'].includes(EK.status))) break;
+    if(EK && EK.status==='NEW' && (EK.voucher||q('voucher'))) break;   // cash voucher: paid later at Fawry/Aman
+    render(); await new Promise(r=>setTimeout(r,3000));
+  }
+  render();
+}
+function renderEasykash(app){
+  const st=(EK&&EK.status)||'', voucher=(EK&&EK.voucher)||q('voucher');
+  if(!EK){ app.innerHTML=`<div class="pr-ic">⏳</div><h1>${ar()?'بنأكّد الدفع مع EasyKash…':'Confirming your payment…'}</h1>`; return; }
+  if(EK.settled || st==='PAID'){
+    app.innerHTML=`<div class="pr-ic">✅</div><h1>${ar()?'تم الدفع بنجاح':'Payment successful'}</h1>
+      <p>${ar()?'الدفع اتأكد واتفعّل على حسابك.':'Your payment is confirmed and active on your account.'}</p>
+      <div class="pr-actions"><a class="btn btn-teal" href="/my-listings">${ar()?'حسابي':'My account'}</a><a class="btn btn-ghost" href="/">${ar()?'الرئيسية':'Home'}</a></div>`;
+    return;
+  }
+  if(st==='NEW' && voucher){
+    app.innerHTML=`<div class="pr-ic">🧾</div><h1>${ar()?'فاضل تدفع بالكود':'Pay with your code'}</h1>
+      <p>${ar()?'روح أقرب فوري أو أمان وادفع بالكود ده:':'Pay at any Fawry or Aman outlet with this code:'}</p>
+      <div style="font:900 34px/1.2 Poppins,Cairo,sans-serif;letter-spacing:3px;margin:14px 0;direction:ltr">${HZ.esc(voucher)}</div>
+      <p>${ar()?'أول ما تدفع، الاشتراك هيتفعّل لوحده — مش محتاج تعمل حاجة تانية.':'Once paid, it activates automatically.'}</p>
+      <div class="pr-actions"><a class="btn btn-teal" href="/">${ar()?'الرئيسية':'Home'}</a></div>`;
+    return;
+  }
+  if(['FAILED','EXPIRED','CANCELED'].includes(st)){ EK.failed=true; return; }
+  app.innerHTML=`<div class="pr-ic">⏳</div><h1>${ar()?'بنأكّد الدفع…':'Confirming your payment…'}</h1>
+    <p>${ar()?'لو الدفع تم، هيتفعّل خلال دقايق. تقدر تقفل الصفحة.':'If the payment went through it will activate within minutes. You can close this page.'}</p>`;
+}
 function render(){
+  const app=document.getElementById('app');
+  if(q('customerReference')){ renderEasykash(app); if(!(EK&&EK.failed)) return; }
   // Paymob appends ?success=true/false (settlement itself is confirmed server-side via webhook)
   const kst=(q('paymentStatus')||q('status')||'').toUpperCase();
-  const ok = (q('success')==='true') || (q('txn_response_code')==='APPROVED')
-          || ['SUCCESS','PAID','APPROVED'].includes(kst);
-  const app=document.getElementById('app');
+  const ok = !q('customerReference') && ((q('success')==='true') || (q('txn_response_code')==='APPROVED')
+          || ['SUCCESS','PAID','APPROVED'].includes(kst));
   if(ok){
     app.innerHTML=`<div class="pr-ic">✅</div>
       <h1>${ar()?'تم الدفع بنجاح':'Payment successful'}</h1>
@@ -51,6 +88,7 @@ function render(){
 }
 document.addEventListener('hz:lang', render);
 render();
+easykashCheck();
 </script>
 </body>
 </html>

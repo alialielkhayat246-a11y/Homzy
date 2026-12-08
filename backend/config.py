@@ -140,6 +140,19 @@ PAYMOB_HMAC = _get("PAYMOB_HMAC", "")
 # Comma-separated integration IDs (card / wallet) from Paymob → Payment Integrations.
 PAYMOB_INTEGRATION_IDS = _get("PAYMOB_INTEGRATION_IDS", "")
 PAYMOB_BASE = _get("PAYMOB_BASE", "https://accept.paymob.com")
+# --- EasyKash (Direct Pay, hosted page) ----------------------------------------
+# PAYMENT_PROVIDER=easykash. Both values come from EasyKash › Settings › Integration
+# Settings (https://www.easykash.net/seller/cash-api) — set them in the Vercel env only.
+# The HMAC secret appears there after the Callback URL is saved. Empty => payments off.
+EASYKASH_API_KEY = _get("EASYKASH_API_KEY", "")
+EASYKASH_HMAC_SECRET = _get("EASYKASH_HMAC_SECRET", "")
+EASYKASH_BASE = _get("EASYKASH_BASE", "https://back.easykash.net")
+# Payment option IDs shown on the hosted page (docs): 2 card, 4 mobile wallet,
+# 5 cash through Fawry, 6 Meeza, 31 Apple Pay. Only options enabled on the account appear.
+EASYKASH_OPTIONS = _get("EASYKASH_OPTIONS", "2,4,5,6,31")
+# Hours a Fawry/Aman cash voucher stays payable (EasyKash default is 3).
+EASYKASH_CASH_EXPIRY = _get("EASYKASH_CASH_EXPIRY", "24")
+
 # Where the browser returns after paying, and where Paymob POSTs the result.
 PUBLIC_SITE = _get("PUBLIC_SITE", "https://homzy-ai.com")
 API_SITE = _get("API_SITE", "https://homzy-jet.vercel.app")

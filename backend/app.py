@@ -1000,7 +1000,8 @@ def wa_config():
 
 @app.get("/api/pay/config")
 def pay_config():
-    return {"enabled": payments.enabled(), "public_key": config.PAYMOB_PUBLIC_KEY}
+    return {"enabled": payments.enabled(), "provider": config.PAYMENT_PROVIDER,
+            "public_key": config.PAYMOB_PUBLIC_KEY}
 
 
 @app.post("/api/pay/create")
@@ -1022,6 +1023,40 @@ async def pay_webhook(req: Request):
     hm = (req.query_params.get("hmac")
           or (payload.get("hmac") if isinstance(payload, dict) else "") or "")
     return payments.handle_webhook(payload, hm)
+
+
+@app.api_route("/api/pay/easykash/callback", methods=["GET", "POST"])
+async def pay_easykash_callback(req: Request):
+    """EasyKash Callback URL (paste it in EasyKash › Settings › Integration Settings).
+    EasyKash calls it only for PAID payments. The docs don't fix the method or body
+    format, so JSON, form and query fields are all accepted; a bare GET answers 200
+    so the dashboard can check the URL. Settles only after signature + inquiry checks."""
+    fields: dict = dict(req.query_params)
+    if req.method == "POST":
+        try:
+            body = await req.json()
+            if isinstance(body, dict):
+                fields.update(body)
+        except Exception:
+            try:
+                form = await req.form()
+                fields.update({k: v for k, v in form.items()})
+            except Exception:
+                pass
+    res = await run_in_threadpool(payments.handle_easykash_callback, fields)
+    return JSONResponse(res, status_code=200 if res.get("ok") or res.get("ping") else 400)
+
+
+@app.post("/api/pay/easykash/verify")
+async def pay_easykash_verify(req: Request):
+    """The return page asks the server to check a payment with EasyKash's inquiry API
+    (a safety net when the callback is late). Settles only if EasyKash says PAID."""
+    try:
+        body = await req.json()
+    except Exception:
+        body = {}
+    ref = (body or {}).get("ref") or ""
+    return await run_in_threadpool(payments.easykash_confirm_and_settle, str(ref))
 
 
 @app.get("/pay/return")

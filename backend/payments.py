@@ -1,4 +1,6 @@
-"""Paymob (Accept) payment gateway — Unified Intention API.
+"""Payment gateways: EasyKash, Kashier or Paymob (config.PAYMENT_PROVIDER).
+
+Paymob (Accept) — Unified Intention API.
 
 Flow: the browser asks /api/pay/create → we compute the amount SERVER-SIDE,
 create a pay_intent (server-authoritative), create a Paymob intention with the
@@ -39,7 +41,136 @@ def enabled() -> bool:
     if p == "paymob":
         return bool(config.PAYMOB_SECRET_KEY and config.PAYMOB_PUBLIC_KEY
                     and config.PAYMOB_INTEGRATION_IDS)
+    if p == "easykash":
+        return bool(config.EASYKASH_API_KEY and config.EASYKASH_HMAC_SECRET)
     return False
+
+
+# ---------------------------------------------------------------------------
+# EasyKash — Direct Pay (hosted page). Docs: easykash.gitbook.io/easykash-apis-documentation
+#   create : POST {base}/api/directpayv1/pay   (header authorization: API key) → {redirectUrl}
+#   result : EasyKash calls the Callback URL saved in the merchant dashboard, ONLY for
+#            PAID payments, signed with HMAC-SHA512 over 7 fields (below)
+#   inquiry: POST {base}/api/cash-api/inquire {customerReference} → {status, Amount, …}
+# Our customerReference is the pay_intent id. A payment is settled only when the
+# signature is valid AND the inquiry API confirms PAID AND the paid amount covers the
+# intent (pay_settle_checked) — so a replayed or forged callback can't activate anything.
+# ---------------------------------------------------------------------------
+_EK_SIGNED = ["ProductCode", "Amount", "ProductType", "PaymentMethod", "status",
+              "easykashRef", "customerReference"]
+
+
+def _ek_mobile(phone: str) -> str:
+    """EasyKash wants a local Egyptian mobile like 01012345678."""
+    d = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    if d.startswith("0020"):
+        d = d[4:]
+    elif d.startswith("20") and len(d) == 12:
+        d = d[2:]
+    if len(d) == 10 and d.startswith("1"):
+        d = "0" + d
+    return d if (len(d) == 11 and d.startswith("01")) else "01000000000"
+
+
+def _easykash_checkout(intent_id: str, amount: float, currency: str,
+                       name: str, email: str, phone: str) -> dict[str, Any]:
+    import requests
+    opts = [int(x) for x in str(config.EASYKASH_OPTIONS or "").split(",") if x.strip().isdigit()]
+    body: dict[str, Any] = {
+        "amount": round(float(amount), 2),
+        "currency": currency or "EGP",
+        "cashExpiry": int(config.EASYKASH_CASH_EXPIRY or 3),
+        "name": (name or "Homzy User")[:80],
+        "email": email or "customer@homzy-ai.com",
+        "mobile": _ek_mobile(phone),
+        "redirectUrl": config.PUBLIC_SITE.rstrip("/") + "/pay/return",
+        "customerReference": str(intent_id),
+    }
+    if opts:
+        body["paymentOptions"] = opts
+    try:
+        r = requests.post(config.EASYKASH_BASE.rstrip("/") + "/api/directpayv1/pay",
+                          headers={"authorization": config.EASYKASH_API_KEY,
+                                   "Content-Type": "application/json"},
+                          json=body, timeout=25)
+        data = r.json() if r.content else {}
+    except Exception as exc:  # pragma: no cover
+        return {"ok": False, "error": "easykash_unreachable", "detail": str(exc)[:200]}
+    url = data.get("redirectUrl") if isinstance(data, dict) else None
+    if r.status_code >= 300 or not url:
+        return {"ok": False, "error": "easykash_error", "detail": (data or r.text[:300])}
+    return {"ok": True, "checkout_url": url, "intent_id": str(intent_id)}
+
+
+def easykash_signature_ok(fields: dict) -> bool:
+    """HMAC-SHA512 (hex) of the 7 signed fields' values joined with nothing, keyed with the
+    HMAC secret. Verified against the docs' own example (secret da9fe305…, data
+    EDV447111.00Direct PayCash Through FawryPAID2911105009TEST11111 → 0bd9ce50…29d1d0)."""
+    secret = config.EASYKASH_HMAC_SECRET
+    received = str((fields or {}).get("signatureHash") or "")
+    if not secret or not received:
+        return False
+    data = "".join("" if fields.get(k) is None else str(fields.get(k)) for k in _EK_SIGNED)
+    digest = _hmac.new(secret.encode(), data.encode(), hashlib.sha512).hexdigest()
+    return _hmac.compare_digest(digest, received.lower())
+
+
+def easykash_inquire(customer_reference: str) -> dict[str, Any]:
+    import requests
+    try:
+        r = requests.post(config.EASYKASH_BASE.rstrip("/") + "/api/cash-api/inquire",
+                          headers={"authorization": config.EASYKASH_API_KEY,
+                                   "Content-Type": "application/json"},
+                          json={"customerReference": str(customer_reference)}, timeout=20)
+        data = r.json() if r.content else {}
+        return data if (r.ok and isinstance(data, dict)) else {"error": f"http_{r.status_code}"}
+    except Exception as exc:  # pragma: no cover
+        return {"error": str(exc)[:200]}
+
+
+def _ek_amount(v: Any) -> float | None:
+    try:
+        return float(str(v).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def easykash_confirm_and_settle(customer_reference: str) -> dict[str, Any]:
+    """Ask EasyKash for the payment's real status and settle the intent if it is PAID.
+    Safe to call any number of times (from the callback or the return page)."""
+    import uuid
+    ref = str(customer_reference or "").strip()
+    try:
+        uuid.UUID(ref)
+    except ValueError:
+        return {"ok": False, "error": "bad_reference"}
+    inq = easykash_inquire(ref)
+    status = str(inq.get("status") or "").upper()
+    if status != "PAID":
+        return {"ok": True, "status": status or "UNKNOWN", "settled": False,
+                "voucher": inq.get("voucher"), "method": inq.get("PaymentMethod")}
+    try:
+        res = _rpc("pay_settle_checked", {"p_key": TOKEN, "p_intent": ref,
+                                          "p_provider_ref": str(inq.get("easykashRef") or ""),
+                                          "p_provider": "easykash",
+                                          "p_paid": _ek_amount(inq.get("Amount"))})
+    except Exception as exc:  # pragma: no cover
+        return {"ok": False, "error": "settle_failed", "detail": str(exc)[:200]}
+    return {"ok": bool(res and res.get("ok")), "status": "PAID", "settled": bool(res and res.get("ok")), "settle": res}
+
+
+def handle_easykash_callback(fields: dict) -> dict[str, Any]:
+    """The Callback URL. EasyKash sends it only for PAID payments; we verify the
+    signature, then confirm with the inquiry API before settling (the signed string
+    has no timestamp, so a replayed callback must not be enough on its own)."""
+    fields = fields or {}
+    if not any(fields.get(k) for k in ("signatureHash", "customerReference", "easykashRef")):
+        return {"ok": True, "ping": True}          # EasyKash / the dashboard checking the URL works
+    if not easykash_signature_ok(fields):
+        return {"ok": False, "error": "bad_signature"}
+    if str(fields.get("status") or "").upper() != "PAID":
+        return {"ok": True, "ignored": fields.get("status")}
+    return easykash_confirm_and_settle(str(fields.get("customerReference") or ""))
 
 
 def _hs256(key: str, msg: str) -> str:
@@ -213,6 +344,8 @@ def create_payment(token: str, kind: str, ref: dict) -> dict[str, Any]:
     if config.PAYMENT_PROVIDER == "kashier":
         return {"ok": True, "checkout_url": _kashier_checkout(str(intent_id), amount, currency),
                 "intent_id": str(intent_id)}
+    if config.PAYMENT_PROVIDER == "easykash":
+        return _easykash_checkout(str(intent_id), amount, currency, full, email, phone)
 
     cents = int(round(amount * 100))
     billing = {"first_name": first, "last_name": last, "email": email,
