@@ -150,6 +150,11 @@ EASYKASH_BASE = _get("EASYKASH_BASE", "https://back.easykash.net")
 # Payment option IDs shown on the hosted page (docs): 2 card, 4 mobile wallet,
 # 5 cash through Fawry, 6 Meeza, 31 Apple Pay. Only options enabled on the account appear.
 EASYKASH_OPTIONS = _get("EASYKASH_OPTIONS", "2,4,5,6,31")
+# Instalment options, added for yearly plans and any payment from EASYKASH_INSTALLMENT_MIN
+# EGP up (docs IDs): 8/9/10 NBE 6/12/18 months, 17 ValU, 21 Aman instalments, 22 Souhoula,
+# 23 Contact, 32 TRU, 33 Klivvr. Each provider applies its own minimum and approval.
+EASYKASH_INSTALLMENT_OPTIONS = _get("EASYKASH_INSTALLMENT_OPTIONS", "8,9,10,17,21,22,23,32,33")
+EASYKASH_INSTALLMENT_MIN = _get("EASYKASH_INSTALLMENT_MIN", "1500")
 # Hours a Fawry/Aman cash voucher stays payable (EasyKash default is 3).
 EASYKASH_CASH_EXPIRY = _get("EASYKASH_CASH_EXPIRY", "24")
 

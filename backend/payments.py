@@ -72,10 +72,27 @@ def _ek_mobile(phone: str) -> str:
     return d if (len(d) == 11 and d.startswith("01")) else "01000000000"
 
 
+def _ids(csv: str) -> list[int]:
+    return [int(x) for x in str(csv or "").split(",") if x.strip().isdigit()]
+
+
+def easykash_installments_for(kind: str, ref: dict, amount: float) -> bool:
+    """Instalments (ValU, banks, Souhoula…) are offered on yearly plans and on any
+    payment from EASYKASH_INSTALLMENT_MIN up; small payments stay card/wallet/cash."""
+    if kind == "subscription" and (ref or {}).get("cycle") == "yearly":
+        return True
+    try:
+        return float(amount) >= float(config.EASYKASH_INSTALLMENT_MIN or 0)
+    except (TypeError, ValueError):
+        return False
+
+
 def _easykash_checkout(intent_id: str, amount: float, currency: str,
-                       name: str, email: str, phone: str) -> dict[str, Any]:
+                       name: str, email: str, phone: str, installments: bool = False) -> dict[str, Any]:
     import requests
-    opts = [int(x) for x in str(config.EASYKASH_OPTIONS or "").split(",") if x.strip().isdigit()]
+    opts = _ids(config.EASYKASH_OPTIONS)
+    if installments:
+        opts += [i for i in _ids(config.EASYKASH_INSTALLMENT_OPTIONS) if i not in opts]
     body: dict[str, Any] = {
         "amount": round(float(amount), 2),
         "currency": currency or "EGP",
@@ -345,7 +362,8 @@ def create_payment(token: str, kind: str, ref: dict) -> dict[str, Any]:
         return {"ok": True, "checkout_url": _kashier_checkout(str(intent_id), amount, currency),
                 "intent_id": str(intent_id)}
     if config.PAYMENT_PROVIDER == "easykash":
-        return _easykash_checkout(str(intent_id), amount, currency, full, email, phone)
+        return _easykash_checkout(str(intent_id), amount, currency, full, email, phone,
+                                  installments=easykash_installments_for(kind, ref, amount))
 
     cents = int(round(amount * 100))
     billing = {"first_name": first, "last_name": last, "email": email,

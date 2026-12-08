@@ -66,6 +66,27 @@ class EasyKashTests(unittest.TestCase):
         self.assertEqual((b["amount"], b["currency"], b["customerReference"], b["mobile"]), (299.0, "EGP", INTENT, "01012345678"))
         self.assertTrue(b["redirectUrl"].endswith("/pay/return"))
 
+    def test_installments_rule(self):
+        f = payments.easykash_installments_for
+        self.assertTrue(f("subscription", {"plan": "basic", "cycle": "yearly"}, 2490))
+        self.assertFalse(f("subscription", {"plan": "basic", "cycle": "monthly"}, 249))
+        self.assertTrue(f("subscription", {"plan": "team", "cycle": "monthly"}, 1999))   # ≥ 1500
+        self.assertFalse(f("ai_credits", {"pack": "p500"}, 199))
+        self.assertTrue(f("booking", {}, 4200))
+
+    def test_checkout_adds_installment_options_only_when_asked(self):
+        resp = Mock(status_code=200, content=b"x", ok=True)
+        resp.json.return_value = {"redirectUrl": "https://www.easykash.net/DirectPayV1/X"}
+        with patch("requests.post", return_value=resp) as post:
+            payments._easykash_checkout(INTENT, 249.0, "EGP", "x", "a@b.com", "", installments=False)
+            small = post.call_args[1]["json"]["paymentOptions"]
+            payments._easykash_checkout(INTENT, 2490.0, "EGP", "x", "a@b.com", "", installments=True)
+            big = post.call_args[1]["json"]["paymentOptions"]
+        self.assertEqual(small, [2, 4, 5, 6, 31])
+        self.assertEqual(big[:5], [2, 4, 5, 6, 31])
+        for i in (8, 9, 10, 17, 21, 22, 23):
+            self.assertIn(i, big)
+
     def test_checkout_error_is_reported(self):
         resp = Mock(status_code=401, content=b"x", ok=False, text="unauthorized")
         resp.json.return_value = {"message": "unauthorized"}

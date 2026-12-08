@@ -36,6 +36,7 @@
   .plan h3{font-size:22px;} .plan .for{color:var(--muted);font-size:13px;margin-top:2px;}
   .plan .price{margin:14px 0 4px;} .plan .price b{font-size:34px;font-family:var(--fd);} .plan .price span{color:var(--muted);font-weight:600;}
   .plan .yr{color:var(--teal-d);font-size:13px;font-weight:700;min-height:18px;}
+  .inst{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:#E8F6F3;color:#0B5563;font-size:13px;font-weight:700;line-height:1.6;}
   .plan ul{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:9px;}
   .plan li{display:flex;gap:9px;font-size:14px;color:#33404f;line-height:1.6;}
   .plan li .ic{color:var(--teal);font-weight:900;flex:none;}
@@ -108,6 +109,7 @@
 <div id="hz-footer"></div>
 <script src="/assets/homzy.js?v=21"></script>
 <script>
+let PAY_PROVIDER='', INST_MIN=1500;   // EasyKash: instalments on yearly plans and from INST_MIN EGP up (backend decides; this only tells the buyer)
 let PLANS=[], PACKS=[], CYC='monthly', CURRENT='free', PAY_ON=false, SEATS={}, USAGE=null, MANUAL=null, PENDING=[], PROF=null, SUGGEST='';
 const ar=()=>!(window.HZ&&HZ.lang==='en');
 const L=(a,e)=>ar()?a:e;
@@ -166,6 +168,7 @@ function planCard(p){
     <div class="for">${(forTxt[p.plan]||['',''])[ar()?0:1]}</div>
     <div class="price">${p.contact_only?`<b style="font-size:26px">${L('بالاتفاق','Custom')}</b>`:`<b>${money(price)}</b> <span>${cur()} / ${per}</span>`}</div>
     <div class="yr" id="yr_${p.plan}">${yr}</div>
+    ${(PAY_ON && PAY_PROVIDER==='easykash' && !p.contact_only && (CYC==='yearly' || price>=INST_MIN)) ? `<div class="inst">💳 ${L('تقدر تقسّطها: ValU، سهولة، كونتكت، أمان، البنك الأهلي وغيرهم','Pay in instalments: ValU, Souhoula, Contact, Aman, NBE and more')}</div>` : ''}
     ${seatsBox}
     <ul>${feats(p).map(li).join('')}</ul>
     ${cta}</div>`;
@@ -309,6 +312,7 @@ function renderPayNote(){
 }
 async function boot(){
   try{ PAY_ON = await HZ.checkPay(); }catch(e){ PAY_ON=false; }
+  try{ PAY_PROVIDER = ((await (await fetch('/api/pay/config')).json()).provider)||''; }catch(e){ PAY_PROVIDER=''; }
   try{ PLANS=await HZ.sb('/plan_limits?select=*&active=eq.true&order=sort')||[]; }catch(e){ PLANS=[]; }
   try{ PACKS=await HZ.sb('/ai_topup_packs?select=*&active=eq.true&order=price')||[]; }catch(e){ PACKS=[]; }
   try{ const m=(await HZ.sb('/manual_pay_settings?select=*&id=eq.1')||[])[0]; MANUAL=(m&&m.active&&(m.instapay||m.wallet||m.bank))?m:null; }catch(e){ MANUAL=null; }
