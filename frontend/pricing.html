@@ -16,31 +16,49 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/homzy.css?v=7">
 <style>
-  .price-hero{text-align:center;padding:56px 0 20px;}
-  .price-hero h1{font-size:clamp(28px,4vw,42px);font-family:var(--fd);}
-  .price-hero p{color:#5b6b82;font-size:17px;margin-top:12px;}
-  .value{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1000px;margin:22px auto 0;}
-  @media(max-width:760px){.value{grid-template-columns:1fr;}}
-  .value div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-align:start;box-shadow:var(--shadow-sm);}
-  .value b{display:block;font-size:15.5px;margin-bottom:4px;} .value span{color:#5b6b82;font-size:13.5px;line-height:1.7;}
-  .value .star{border:2px solid var(--teal);}
-  .cyc{display:inline-flex;gap:4px;background:#fff;border:1.5px solid var(--line-2);border-radius:100px;padding:4px;margin-top:20px;}
-  .cyc button{border:none;background:none;font-family:var(--ff);font-weight:800;font-size:14px;padding:8px 18px;border-radius:100px;cursor:pointer;color:var(--muted);}
-  .cyc button.on{background:var(--navy);color:#fff;}
-  .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1180px;margin:34px auto 0;align-items:start;}
+  /* ===== Pricing — blue band + floating cards (Homzy navy → petrol) ===== */
+  .pz{position:relative;padding-bottom:10px;}
+  .pz-band{position:absolute;inset:0 0 auto 0;height:470px;background:linear-gradient(135deg,#0B1D36 0%,#0B3F55 55%,#0B5563 100%);border-radius:0 0 34px 34px;}
+  .pz-band::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(600px 260px at 85% 0%,rgba(95,211,196,.22),transparent 70%),radial-gradient(500px 240px at 10% 100%,rgba(255,255,255,.06),transparent 70%);}
+  .pz-head{position:relative;z-index:1;text-align:center;color:#fff;padding:54px 16px 0;}
+  .pz-head .eye{display:inline-block;font:800 12px var(--ff);letter-spacing:.12em;color:#9FE3D9;text-transform:uppercase;}
+  .pz-head h1{font:900 clamp(28px,4.4vw,44px)/1.25 var(--ff);margin-top:8px;color:#fff;}
+  .pz-head p{color:rgba(255,255,255,.82);font-size:16.5px;margin-top:10px;}
+  .cyc{display:inline-flex;gap:4px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);border-radius:100px;padding:4px;margin-top:22px;}
+  .cyc button{border:none;background:none;font-family:var(--ff);font-weight:800;font-size:14px;padding:9px 20px;border-radius:100px;cursor:pointer;color:#fff;}
+  .cyc button.on{background:#fff;color:var(--navy);box-shadow:0 4px 14px rgba(0,0,0,.18);}
+  .cyc .save{display:inline-block;margin-inline-start:6px;font-size:11px;background:#5FD3C4;color:#0B1D36;padding:2px 8px;border-radius:100px;}
+  .plans{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1200px;margin:38px auto 0;align-items:stretch;padding:0 16px;}
   @media(max-width:1100px){.plans{grid-template-columns:repeat(2,1fr);max-width:820px;}}
-  @media(max-width:640px){.plans{grid-template-columns:1fr;max-width:420px;}}
-  .plan{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;position:relative;box-shadow:var(--shadow-sm);}
-  .plan.pop{border:2px solid var(--teal);box-shadow:var(--shadow);}
-  .plan .tag{position:absolute;top:-13px;inset-inline-start:50%;transform:translateX(50%);background:var(--teal);color:#fff;font-size:12px;font-weight:800;padding:5px 14px;border-radius:100px;white-space:nowrap;}
-  .plan h3{font-size:22px;} .plan .for{color:var(--muted);font-size:13px;margin-top:2px;}
-  .plan .price{margin:14px 0 4px;} .plan .price b{font-size:34px;font-family:var(--fd);} .plan .price span{color:var(--muted);font-weight:600;}
-  .plan .yr{color:var(--teal-d);font-size:13px;font-weight:700;min-height:18px;}
-  .inst{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:#E8F6F3;color:#0B5563;font-size:13px;font-weight:700;line-height:1.6;}
-  .plan ul{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:9px;}
-  .plan li{display:flex;gap:9px;font-size:14px;color:#33404f;line-height:1.6;}
-  .plan li .ic{color:var(--teal);font-weight:900;flex:none;}
-  .plan .cta{width:100%;margin-top:8px;}
+  @media(max-width:640px){.plans{grid-template-columns:1fr;max-width:440px;}}
+  .plan{display:flex;flex-direction:column;background:#F7F8FA;border:1px solid #E3E7EE;border-radius:22px;padding:8px;position:relative;}
+  .plan.pop{background:#EEF7F6;border:2px solid var(--teal);}
+  .plan .ph{background:#fff;border-radius:16px;padding:20px 18px 18px;box-shadow:0 14px 34px -18px rgba(11,29,54,.35);}
+  .plan .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;}
+  .plan h3{font-size:16px;font-weight:800;color:#33404f;}
+  .plan.pop h3{color:var(--teal-d,#08414C);}
+  .plan .tag{font-size:11px;font-weight:800;color:var(--teal);border:1.5px solid var(--teal);background:#fff;padding:3px 10px;border-radius:100px;white-space:nowrap;}
+  .plan .price{margin:12px 0 2px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+  .plan .price b{font:900 40px/1 var(--fd);color:var(--navy);letter-spacing:-.5px;}
+  .plan .price span{color:var(--muted);font-weight:700;font-size:13.5px;}
+  .plan .for{color:var(--muted);font-size:13px;margin-top:6px;min-height:20px;}
+  .plan .yr{color:var(--teal-d);font-size:12.5px;font-weight:700;min-height:17px;margin-top:4px;}
+  .inst{margin:10px 0 0;padding:7px 11px;border-radius:10px;background:#E8F6F3;color:#0B5563;font-size:12.5px;font-weight:700;line-height:1.6;}
+  .plan .cta{width:100%;margin-top:14px;border-radius:12px;}
+  .plan .cta + .cta{margin-top:8px;}
+  .plan .pf{padding:16px 12px 10px;}
+  .plan .pf h4{font:900 12.5px var(--ff);letter-spacing:.08em;color:var(--navy);}
+  .plan .pf .inh{color:var(--muted);font-size:13px;margin:4px 0 0;}
+  .plan ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:9px;}
+  .plan li{display:flex;gap:9px;font-size:13.5px;color:#33404f;line-height:1.6;}
+  .plan li .ic{width:19px;height:19px;border-radius:50%;background:#E3E7EE;color:#55637a;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px;}
+  .plan.pop li .ic{background:var(--teal);color:#fff;}
+  .ent{position:relative;z-index:1;max-width:1168px;margin:18px auto 0;background:#fff;border:1px solid #E3E7EE;border-radius:18px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .ent b{font-size:16.5px;color:var(--navy);} .ent p{color:var(--muted);font-size:13.5px;margin-top:3px;}
+  .value{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1168px;margin:30px auto 0;}
+  @media(max-width:760px){.value{grid-template-columns:1fr;}}
+  .value div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-align:start;}
+  .value b{display:block;font-size:15px;margin-bottom:4px;} .value span{color:#5b6b82;font-size:13.5px;line-height:1.7;}
   .seats{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:13.5px;color:#33404f;flex-wrap:wrap;}
   .seats input{width:74px;padding:7px 9px;border:1.5px solid var(--line-2);border-radius:10px;font-family:var(--ff);font-weight:700;font-size:14px;}
   .seats small{color:var(--muted);width:100%;}
@@ -80,26 +98,28 @@
 </head>
 <body data-mode="broker">
 <div id="hz-header"></div>
-<section class="section" style="padding-top:20px">
+<section class="pz">
+  <div class="pz-band" aria-hidden="true"></div>
+  <div class="pz-head">
+    <span class="eye" data-ar="الباقات" data-en="Pricing">الباقات</span>
+    <h1 data-ar="باقات مصمّمة لكل احتياج" data-en="Plans designed for every need">باقات مصمّمة لكل احتياج</h1>
+    <p id="heroSub" data-ar="أسعار واضحة وبسيطة بتكبر معاك. جرّب أي باقة مجانًا 14 يوم — من غير كارت." data-en="Simple, transparent pricing that grows with you. Try any plan free for 14 days — no card needed.">أسعار واضحة وبسيطة بتكبر معاك. جرّب أي باقة مجانًا 14 يوم — من غير كارت.</p>
+    <div class="cyc"><button class="on" id="cM" onclick="setCyc('monthly')" data-ar="شهري" data-en="Monthly">شهري</button><button id="cY" onclick="setCyc('yearly')"><span data-ar="سنوي" data-en="Yearly">سنوي</span><span class="save" data-ar="وفّر شهرين" data-en="2 months free">وفّر شهرين</span></button></div>
+  </div>
+  <div id="plans" class="plans"><div style="grid-column:1/-1;text-align:center;color:#fff;padding:40px">…</div></div>
+  <div class="ent" id="ent" hidden></div>
   <div class="wrap">
-    <div class="price-hero">
-      <span class="eyebrow" data-ar="Homzy للمحترفين" data-en="Homzy for pros">Homzy للمحترفين</span>
-      <h1 data-ar="اختر باقتك" data-en="Choose your plan">اختر باقتك</h1>
-      <p id="heroSub" data-ar="ابدأ بتجربة مجانية 14 يوم — من غير كارت." data-en="Start with a free 14-day trial — no card needed.">ابدأ بتجربة مجانية 14 يوم — من غير كارت.</p>
-    </div>
-    <div class="value">
-      <div class="star"><b data-ar="📈 أسعار محدّثة كل يوم" data-en="📈 Prices updated daily">📈 أسعار محدّثة كل يوم</b><span data-ar="أسعار ومساحات وأنظمة سداد أكتر من 900 مشروع لأكتر من 400 مطوّر — بتتحدّث يوميًا من المطورين، لكل مساحة." data-en="Prices, sizes and payment plans for 900+ projects from 400+ developers — updated daily from the developers, per size.">أسعار ومساحات وأنظمة سداد أكتر من 900 مشروع لأكتر من 400 مطوّر — بتتحدّث يوميًا من المطورين، لكل مساحة.</span></div>
-      <div><b data-ar="🤖 مساعد مبيعات ذكي" data-en="🤖 AI sales assistant">🤖 مساعد مبيعات ذكي</b><span data-ar="يرشّح المشاريع المناسبة لعميلك، يكتب رسايل المتابعة، وينفّذ أوامرك الصوتية في الـCRM." data-en="Recommends the right projects, drafts follow-ups and runs your voice commands in the CRM.">يرشّح المشاريع المناسبة لعميلك، يكتب رسايل المتابعة، وينفّذ أوامرك الصوتية في الـCRM.</span></div>
-      <div><b data-ar="📋 CRM وعروض باسمك" data-en="📋 CRM & branded offers">📋 CRM وعروض باسمك</b><span data-ar="عملاء ومتابعات ومعاينات وصفقات، وعروض PDF بلوجوك تبعتها للعميل في ثانية." data-en="Clients, follow-ups, viewings and deals, plus PDF offers with your logo in a second.">عملاء ومتابعات ومعاينات وصفقات، وعروض PDF بلوجوك تبعتها للعميل في ثانية.</span></div>
-    </div>
-    <div style="text-align:center"><div class="cyc"><button class="on" id="cM" onclick="setCyc('monthly')" data-ar="شهري" data-en="Monthly">شهري</button><button id="cY" onclick="setCyc('yearly')" data-ar="سنوي · وفّر شهرين" data-en="Yearly · save 2 months">سنوي · وفّر شهرين</button></div></div>
     <div class="curplan" id="curplan" hidden>
       <div><span class="cp-badge" data-ar="باقتك الحالية" data-en="Your current plan">باقتك الحالية</span><b id="cpName">—</b><span class="cp-status" id="cpStatus"></span><span class="cp-ai" id="cpAI"></span></div>
       <div class="cp-r" id="cpMeta"></div>
     </div>
-    <div id="plans" class="plans"><div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px">…</div></div>
     <div class="topup" id="topup" hidden></div>
     <div class="mp-ov" id="mpOv" role="dialog" aria-modal="true" aria-labelledby="mpTitle" onclick="if(event.target===this)closeMP()"><div class="mp" id="mpBox"></div></div>
+    <div class="value">
+      <div><b data-ar="📈 أسعار محدّثة كل يوم" data-en="📈 Prices updated daily">📈 أسعار محدّثة كل يوم</b><span data-ar="أسعار ومساحات وأنظمة سداد أكتر من 900 مشروع لأكتر من 400 مطوّر — بتتحدّث يوميًا من المطورين، لكل مساحة." data-en="Prices, sizes and payment plans for 900+ projects from 400+ developers — updated daily from the developers, per size.">أسعار ومساحات وأنظمة سداد أكتر من 900 مشروع لأكتر من 400 مطوّر — بتتحدّث يوميًا من المطورين، لكل مساحة.</span></div>
+      <div><b data-ar="🤖 مساعد مبيعات ذكي" data-en="🤖 AI sales assistant">🤖 مساعد مبيعات ذكي</b><span data-ar="يرشّح المشاريع المناسبة لعميلك، يكتب رسايل المتابعة، وينفّذ أوامرك الصوتية في الـCRM." data-en="Recommends the right projects, drafts follow-ups and runs your voice commands in the CRM.">يرشّح المشاريع المناسبة لعميلك، يكتب رسايل المتابعة، وينفّذ أوامرك الصوتية في الـCRM.</span></div>
+      <div><b data-ar="📋 CRM وعروض باسمك" data-en="📋 CRM & branded offers">📋 CRM وعروض باسمك</b><span data-ar="عملاء ومتابعات ومعاينات وصفقات، وعروض PDF بلوجوك تبعتها للعميل في ثانية." data-en="Clients, follow-ups, viewings and deals, plus PDF offers with your logo in a second.">عملاء ومتابعات ومعاينات وصفقات، وعروض PDF بلوجوك تبعتها للعميل في ثانية.</span></div>
+    </div>
     <div class="note">
       <span id="payNote"></span><br>
       <span data-ar="الأسعار بالجنيه المصري شاملة، وممكن تتغير." data-en="Prices are in EGP, inclusive, and may change.">الأسعار بالجنيه المصري شاملة، وممكن تتغير.</span>
@@ -146,34 +166,71 @@ function priceOf(p){
   const extra = (p.plan==='team'||p.plan==='business') ? (seatsOf(p)-p.team_seats)*p.extra_seat_price*(CYC==='yearly'?10:1) : 0;
   return Number(base)+extra;
 }
+// What each plan ADDS to the one before it ("everything in X, plus…"), from plan_limits.
+const PREV={pro:'basic',team:'pro',business:'team'};
+function adds(p){
+  if(p.plan==='basic') return [L('أسعار ومخزون +900 مشروع بمتابعة يومية من المطورين','Prices & inventory of 900+ projects, tracked daily'),
+    L('CRM بلا حدود: عملاء، متابعات، معاينات وصفقات','Unlimited CRM: clients, follow-ups, viewings, deals'),
+    L('وحدات غير محدودة بصفحات تظهر في جوجل','Unlimited listings with Google-indexed pages'),
+    L('عروض PDF بلوجوك + لوجوك على صور الوحدات','Branded PDF offers + your logo on photos'),
+    L('مجتمع البروكرز ومواعيد المعاينة وتقرير المالك','Broker community, viewing bookings, owner reports'),
+    L('تحليلات أداءك','Your performance insights')];
+  if(p.plan==='pro') return [L('مساعد AI: '+money(p.ai_daily_messages)+' رسالة في اليوم','AI assistant: '+p.ai_daily_messages+' messages/day'),
+    L('إضافة العملاء والأوامر بالصوت في الـCRM','Add clients and run tasks by voice in the CRM'),
+    L('تحليل العملاء ورسائل متابعة جاهزة بالـAI','AI client analysis and ready follow-up messages'),
+    L('مساعد مبيعات يرشّح المشاريع لعميلك','A sales assistant that recommends projects')];
+  if(p.plan==='team') return [L(money(p.team_seats)+' مقاعد للفريق (مدير + سيلز)',p.team_seats+' team seats (manager + sales)'),
+    L('رصيد AI مشترك: '+money(p.ai_monthly_per_seat)+' رسالة لكل مقعد في الشهر','Shared AI: '+p.ai_monthly_per_seat+' messages per seat/month'),
+    L('وكالة باسم شركتك + أدوار وصلاحيات','Your agency workspace + roles & permissions'),
+    L('توزيع العملاء على السيلز ولوحة أداء الفريق','Assign clients + team performance dashboard')];
+  if(p.plan==='business') return [L(money(p.team_seats)+' مقعد للفريق',p.team_seats+' team seats'),
+    L('المقعد الزيادة بـ '+money(p.extra_seat_price)+' ج.م بس في الشهر','Extra seats for only '+p.extra_seat_price+' EGP/mo'),
+    L('رصيد AI مشترك: '+money(p.ai_monthly_per_seat)+' رسالة لكل مقعد في الشهر','Shared AI: '+p.ai_monthly_per_seat+' messages per seat/month')];
+  return feats(p);
+}
 function planCard(p){
   const price = priceOf(p);
-  const per = CYC==='yearly' ? L('سنويًا','yr') : L('شهريًا','mo');
+  const per = CYC==='yearly' ? L('سنويًا','per year') : L('شهريًا','per month');
   const isCur = p.plan===CURRENT;
   const isTeam = p.plan==='team'||p.plan==='business';
-  const yr = p.contact_only ? '' : (CYC==='monthly' ? L('أو '+money(p.price_yearly)+' ج.م سنويًا (وفّر شهرين)','or '+money(p.price_yearly)+' EGP/yr (save 2 months)') : '');
+  const yr = CYC==='monthly' ? L('أو '+money(p.price_yearly)+' ج.م سنويًا (وفّر شهرين)','or '+money(p.price_yearly)+' EGP/yr (save 2 months)') : '';
   const seatsBox = isTeam ? `<div class="seats"><label for="s_${p.plan}">${L('عدد المقاعد','Seats')}</label>
       <input id="s_${p.plan}" type="number" min="${p.team_seats}" max="500" value="${seatsOf(p)}" onchange="setSeats('${p.plan}',this.value)">
       <small>${L('المقعد الزيادة بـ '+money(p.extra_seat_price)+' ج.م في الشهر','Extra seat '+money(p.extra_seat_price)+' EGP/mo')}</small></div>` : '';
   let cta;
-  if(p.contact_only) cta = `<a class="btn btn-navy cta" href="/contact">${L('تواصل معانا','Contact us')}</a>`;
-  else if(isCur) cta = `<div class="cur">${L('باقتك الحالية ✓','Your current plan ✓')}</div>`;
+  if(isCur) cta = `<div class="cur">${L('باقتك الحالية ✓','Your current plan ✓')}</div>`;
   else {
-    const payBtn = (PAY_ON||MANUAL) ? `<button class="btn ${p.plan==='pro'?'btn-teal':'btn-navy'} cta" onclick="payPlan('${p.plan}')">${L('اشترك الآن','Subscribe now')} · ${money(price)} ${cur()}</button>` : '';
-    cta = payBtn + `<button class="btn ${(PAY_ON||MANUAL)?'btn-ghost':(p.plan==='pro'?'btn-teal':'btn-navy')} cta" style="${(PAY_ON||MANUAL)?'margin-top:8px':''}" onclick="subscribe('${p.plan}')">${L('جرّب 14 يوم مجانًا','Try free for 14 days')}</button>`;
+    const payBtn = (PAY_ON||MANUAL) ? `<button class="btn ${p.plan==='pro'?'btn-teal':'btn-navy'} cta" onclick="payPlan('${p.plan}')">${L('اشترك الآن','Get started now')}</button>` : '';
+    cta = payBtn + `<button class="btn ${(PAY_ON||MANUAL)?'btn-ghost':(p.plan==='pro'?'btn-teal':'btn-navy')} cta" onclick="subscribe('${p.plan}')">${L('جرّب 14 يوم مجانًا','Try free for 14 days')}</button>`;
   }
   const pop = SUGGEST ? p.plan===SUGGEST : p.plan==='pro';
-  return `<div class="plan ${pop?'pop':''}">${pop?`<span class="tag">${SUGGEST?L('مقترحة ليك','Suggested for you'):L('الأكثر رواجًا','Most popular')}</span>`:''}
-    <h3>${HZ.esc(ar()?p.name_ar:(p.name_en||p.name_ar))}</h3>
-    <div class="for">${(forTxt[p.plan]||['',''])[ar()?0:1]}</div>
-    <div class="price">${p.contact_only?`<b style="font-size:26px">${L('بالاتفاق','Custom')}</b>`:`<b>${money(price)}</b> <span>${cur()} / ${per}</span>`}</div>
-    <div class="yr" id="yr_${p.plan}">${yr}</div>
-    ${(PAY_ON && PAY_PROVIDER==='easykash' && !p.contact_only && (CYC==='yearly' || price>=INST_MIN)) ? `<div class="inst">💳 ${L('تقدر تقسّطها: ValU، سهولة، كونتكت، أمان، البنك الأهلي وغيرهم','Pay in instalments: ValU, Souhoula, Contact, Aman, NBE and more')}</div>` : ''}
-    ${seatsBox}
-    <ul>${feats(p).map(li).join('')}</ul>
-    ${cta}</div>`;
+  const prev = PLANS.find(x=>x.plan===PREV[p.plan]);
+  const inh = prev ? L('كل اللي في باقة '+prev.name_ar+'، وكمان:','Everything in '+(prev.name_en||prev.name_ar)+', plus:')
+                   : L('كل اللي تحتاجه عشان تبدأ:','Everything you need to start:');
+  const noAI = (p.features&&p.features.ai===false) ? `<li><span class="ic" style="background:#F1F1F1;color:#9aa0a6">✕</span><span style="color:var(--muted)">${L('من غير ذكاء اصطناعي — تقدر ترقّي لاحترافي في أي وقت','No AI — upgrade to Pro anytime')}</span></li>` : '';
+  return `<div class="plan ${pop?'pop':''}">
+    <div class="ph">
+      <div class="top"><h3>${HZ.esc(ar()?p.name_ar:(p.name_en||p.name_ar))}</h3>${pop?`<span class="tag">${SUGGEST?L('مقترحة ليك','Suggested'):L('الأكثر رواجًا','Popular')}</span>`:''}</div>
+      <div class="price"><b>${money(price)}</b><span>${cur()} / ${per}</span></div>
+      <div class="for">${(forTxt[p.plan]||['',''])[ar()?0:1]}</div>
+      <div class="yr" id="yr_${p.plan}">${yr}</div>
+      ${(PAY_ON && PAY_PROVIDER==='easykash' && (CYC==='yearly' || price>=INST_MIN)) ? `<div class="inst">💳 ${L('تقدر تقسّطها: ValU، سهولة، كونتكت، أمان، البنك الأهلي وغيرهم','Pay in instalments: ValU, Souhoula, Contact, Aman, NBE and more')}</div>` : ''}
+      ${seatsBox}
+      ${cta}
+    </div>
+    <div class="pf"><h4>${L('المميزات','FEATURES')}</h4><p class="inh">${inh}</p>
+      <ul>${adds(p).map(li).join('')}${noAI}</ul></div>
+  </div>`;
 }
-function render(){ document.getElementById('plans').innerHTML = PLANS.map(planCard).join(''); renderTopup(); }
+function renderEnt(){
+  const e=PLANS.find(p=>p.contact_only), box=document.getElementById('ent');
+  if(!e){ box.hidden=true; return; }
+  box.innerHTML=`<div><b>🏢 ${HZ.esc(ar()?e.name_ar:(e.name_en||e.name_ar))} — ${L('أكتر من '+money(e.team_seats)+' سيلز؟','More than '+e.team_seats+' salespeople?')}</b>
+    <p>${L('سعر المقعد بالاتفاق، رصيد AI مشترك '+money(e.ai_monthly_per_seat)+' رسالة لكل مقعد في الشهر، وتدريب لفريقك على Homzy.','Per-seat pricing by agreement, shared AI '+e.ai_monthly_per_seat+' messages per seat/month, and team training.')}</p></div>
+    <a class="btn btn-navy" href="/contact">${L('تواصل معانا','Contact us')}</a>`;
+  box.hidden=false;
+}
+function render(){ document.getElementById('plans').innerHTML = PLANS.filter(p=>!p.contact_only).map(planCard).join(''); renderEnt(); renderTopup(); }
 function renderTopup(){
   const box=document.getElementById('topup'); const pk=PACKS[0];
   const cp=PLANS.find(x=>x.plan===CURRENT);

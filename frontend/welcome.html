@@ -78,7 +78,8 @@ window.choose=async(role)=>{
   let r; try{ r=await HZ.sbAuth('/rpc/set_my_role', s.token,'POST',{p_role:role}); }catch(e){ r={ok:false}; }
   if(role==='broker'){ localStorage.setItem('hz_mode','broker'); }
   // brokers: company details first, then the plan their 14-day trial runs on (and continues after it)
-  const dest = role==='broker' ? '/broker-setup' : (nextParam() || '/app');
+  // invited to a team (/join/<code>)? finish joining first — the invite sets up the broker side
+  const dest = nextParam().startsWith('/join/') ? nextParam() : (role==='broker' ? '/broker-setup' : (nextParam() || '/app'));
   location.replace(dest);
 };
 // already onboarded? skip straight through.

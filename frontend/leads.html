@@ -76,6 +76,7 @@
     <p id="gateSub">سجّل دخولك برقم موبايلك عشان تشوف الليدز.</p>
     <div class="msg" id="gateMsg"></div>
 
+    <a class="btn btn-navy" style="display:flex;width:100%;justify-content:center;margin-bottom:10px" href="/login?next=%2Fleads" data-ar="الدخول أو إنشاء حساب بـ Google أو Apple" data-en="Sign in or sign up with Google or Apple">الدخول أو إنشاء حساب بـ Google أو Apple</a><div style="text-align:center;color:var(--muted,#66717F);font-size:12.5px;margin:4px 0 10px" data-ar="أو لو عندك حساب قديم برقم الموبايل:" data-en="Or, if you have an older phone-number account:">أو لو عندك حساب قديم برقم الموبايل:</div>
     <form id="authForm">
       <input id="phone" type="tel" inputmode="tel" placeholder="رقم الموبايل  (01xxxxxxxxx)" autocomplete="tel" required />
       <input id="password" type="password" placeholder="كلمة المرور" minlength="6" required />
@@ -167,7 +168,7 @@ function setMode(m){
   $('switchTxt').textContent = reg?(ar()?'عندك حساب بروكر؟':'Have a broker account?'):(ar()?'لسه معندكش حساب بروكر؟':'No broker account yet?');
   $('switchLink').textContent = reg?(ar()?'سجّل دخول':'Log in'):(ar()?'سجّل كبروكر':'Register as broker');
 }
-$('switchLink').onclick = ()=>{ gmsg('',true); setMode(mode==='login'?'register':'login'); };
+$('switchLink').onclick = ()=>{ location.href='/login?next=%2Fwelcome'; };   // new brokers: Google/Apple → /welcome → /broker-setup
 function authErr(m){
   if(/Invalid login|credentials/i.test(m||'')) return ar()?'الرقم أو كلمة المرور غلط.':'Wrong phone or password.';
   if(/already registered|already exists|User already/i.test(m||'')) return ar()?'الرقم ده مسجّل قبل كده — سجّل دخول.':'This number is already registered — log in.';
@@ -314,7 +315,8 @@ async function refresh(){
     // Deep-link: ?register=1 (or #register) opens straight on the sign-up form
     // so "Register as a broker" buttons land on registration, not login.
     const wantReg=/[?&]register=1/.test(location.search)||location.hash==='#register';
-    setMode(wantReg?'register':'login');
+    if(wantReg){ location.replace('/login?next=%2Fwelcome'); return; }
+    setMode('login');
   }
 }
 sb.auth.onAuthStateChange(()=>{});

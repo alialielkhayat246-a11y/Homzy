@@ -40,6 +40,8 @@
   <div class="msg" id="msg" role="alert" aria-live="polite"></div>
 
   <div id="authBox" hidden>
+    <a class="btn btn-navy go" id="oauthGo" style="display:flex;justify-content:center;margin-bottom:8px">انضم بحساب Google أو Apple</a>
+    <div class="sw" style="margin:4px 0 10px">أو لو عندك حساب قديم برقم الموبايل:</div>
     <div class="fld" id="fName"><label for="name">الاسم</label><input id="name" type="text" autocomplete="name" placeholder="اسمك بالكامل" /></div>
     <div class="fld"><label for="phone">رقم الموبايل</label><div class="phone"><span>+20</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10XXXXXXXX" /></div></div>
     <div class="fld"><label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="new-password" placeholder="6 حروف أو أكتر" /></div>
@@ -85,8 +87,8 @@ function setMode(m){
   MODE=m; $('fName').hidden = m!=='register';
   $('goBtn').textContent = m==='register' ? 'انضم للفريق' : 'سجّل دخول وانضم';
   $('pw').autocomplete = m==='register' ? 'new-password' : 'current-password';
-  $('swTxt').innerHTML = m==='register' ? 'عندك حساب على Homzy؟ <a id="swLink">سجّل دخول</a>' : 'أول مرة على Homzy؟ <a id="swLink">اعمل حساب</a>';
-  $('swLink').onclick=()=>setMode(m==='register'?'login':'register'); msg('');
+  $('swTxt').innerHTML = '';   // new accounts: Google or Apple only (button above)
+  msg('');
 }
 
 $('goBtn').onclick=async()=>{
@@ -129,7 +131,8 @@ $('joinBtn').onclick=()=>{ if(BUSY) return; BUSY=true; $('joinBtn').disabled=tru
       $('whoami').innerHTML='داخل باسم <b>'+(p.full_name||p.phone||'حسابك')+'</b> · <a href="#" id="outLink">مش انت؟</a>';
       $('outLink').onclick=async(e)=>{ e.preventDefault(); await sb.auth.signOut(); location.reload(); };
     }catch(e){}
-  }else{ $('authBox').hidden=false; setMode('register'); }
+  }else{ $('authBox').hidden=false; setMode('login');
+    $('oauthGo').href='/login?next='+encodeURIComponent(location.pathname+location.search); }
 })();
 </script>
 <script>
