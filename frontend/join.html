@@ -40,7 +40,7 @@
   <div class="msg" id="msg" role="alert" aria-live="polite"></div>
 
   <div id="authBox" hidden>
-    <a class="btn btn-navy go" id="oauthGo" style="display:flex;justify-content:center;margin-bottom:8px">انضم بحساب Google أو Apple</a>
+    <a class="btn btn-navy go" id="oauthGo" style="display:flex;justify-content:center;margin-bottom:8px">انضم بحساب Google أو بالإيميل</a>
     <div class="sw" style="margin:4px 0 10px">أو لو عندك حساب قديم برقم الموبايل:</div>
     <div class="fld" id="fName"><label for="name">الاسم</label><input id="name" type="text" autocomplete="name" placeholder="اسمك بالكامل" /></div>
     <div class="fld"><label for="phone">رقم الموبايل</label><div class="phone"><span>+20</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10XXXXXXXX" /></div></div>
@@ -87,7 +87,7 @@ function setMode(m){
   MODE=m; $('fName').hidden = m!=='register';
   $('goBtn').textContent = m==='register' ? 'انضم للفريق' : 'سجّل دخول وانضم';
   $('pw').autocomplete = m==='register' ? 'new-password' : 'current-password';
-  $('swTxt').innerHTML = '';   // new accounts: Google or Apple only (button above)
+  $('swTxt').innerHTML = '';   // new accounts: Google or email link only (button above)
   msg('');
 }
 
