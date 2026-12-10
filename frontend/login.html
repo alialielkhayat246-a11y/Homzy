@@ -159,8 +159,9 @@
       </form>
       <div class="msg" id="mmsg" role="alert" aria-live="polite"></div>
 
-      <details class="legacy" id="legacy">
-      <summary>عندك حساب قديم برقم الموبايل؟ ادخل من هنا</summary>
+      <!-- phone login is hidden; only reachable via /login?phone=1 (legacy phone accounts) -->
+      <details class="legacy" id="legacy" hidden>
+      <summary>الدخول برقم الموبايل</summary>
 
       <form id="authForm" autocomplete="on" novalidate>
         <div class="fld" id="fldName"><label for="name">الاسم</label><input id="name" type="text" autocomplete="name" placeholder="اسمك" /></div>
@@ -317,7 +318,7 @@ window.mailChange=()=>{ clearInterval(MAIL_T); $('mailSent').style.display='none
   if(ec) mmsg(ec==='otp_expired' ? 'الرابط ده انتهى أو اتستخدم قبل كده — ابعت رابط جديد.' : 'تعذّر الدخول بالرابط — جرّب تاني.'); })();
 
 // old phone accounts deep-linked here (?phone=1) open the legacy login directly
-if(new URLSearchParams(location.search).get('phone')==='1') $('legacy').open=true;
+if(new URLSearchParams(location.search).get('phone')==='1'){ $('legacy').hidden=false; $('legacy').open=true; }
 
 // ---- password show / hide ----
 window.togglePw=()=>{
