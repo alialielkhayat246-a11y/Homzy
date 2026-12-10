@@ -77,6 +77,8 @@ window.choose=async(role)=>{
   BUSY=true; document.getElementById('msg').textContent=ar()?'جاري التجهيز…':'Setting up…';
   let r; try{ r=await HZ.sbAuth('/rpc/set_my_role', s.token,'POST',{p_role:role}); }catch(e){ r={ok:false}; }
   if(role==='broker'){ localStorage.setItem('hz_mode','broker'); }
+  // welcome email — sent once ever (the server claims it in the DB); keepalive survives the redirect
+  if(r&&r.ok){ try{ fetch('/api/welcome-email',{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+s.token}}); }catch(e){} }
   // brokers: company details first, then the plan their 14-day trial runs on (and continues after it)
   // invited to a team (/join/<code>)? finish joining first — the invite sets up the broker side
   const dest = nextParam().startsWith('/join/') ? nextParam() : (role==='broker' ? '/broker-setup' : (nextParam() || '/app'));

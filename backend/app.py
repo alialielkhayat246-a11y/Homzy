@@ -1078,6 +1078,12 @@ async def lead_contact(req: Request):
     )
 
 
+@app.post("/api/welcome-email")
+def welcome_email(req: Request):
+    """Send the new user's welcome email (once ever; the DB claim guarantees it)."""
+    return notify.handle_welcome(_bearer(req) or "")
+
+
 @app.get("/api/otp/config")
 def otp_config():
     """Whether phone verification is switched on (WhatsApp credentials set)."""

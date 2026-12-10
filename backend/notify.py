@@ -58,8 +58,6 @@ def send_lead_email(name: str, phone: str, email: str, context: str,
     """Send the lead alert to the operator. Returns True if actually sent."""
     if not email_configured():
         return False
-    import smtplib
-    import ssl
     from email.message import EmailMessage
     from email.utils import formataddr
 
@@ -85,6 +83,13 @@ def send_lead_email(name: str, phone: str, email: str, context: str,
     if phone:
         msg["Reply-To"] = email or config.LEAD_NOTIFY_FROM or config.SMTP_USER
     msg.set_content(body)
+    return _smtp_send(msg)
+
+
+def _smtp_send(msg) -> bool:
+    """Send one EmailMessage through the configured SMTP account."""
+    import smtplib
+    import ssl
 
     try:
         ctx = ssl.create_default_context()
@@ -100,6 +105,122 @@ def send_lead_email(name: str, phone: str, email: str, context: str,
         return True
     except Exception:
         return False
+
+
+# ---------------------------------------------------------------- welcome email
+SITE = "https://homzy-ai.com"
+
+_WELCOME = {
+    "user": {
+        "lead": "Homzy هيساعدك تلاقي بيتك بسهولة — من غير لف ومن غير مكالمات كتير.",
+        "points": [
+            ("💬", "المستشار الذكي", "قوله ميزانيتك والمنطقة اللي بتحبها، ويرشّحلك وحدات حقيقية بأسعارها."),
+            ("🏙️", "المشاريع والأسعار", "تصفّح المشاريع والمطورين وأنظمة السداد في مكان واحد."),
+            ("📅", "احجز معاينة", "لما تلاقي اللي يعجبك، احجز معاد معاينة في ثواني."),
+        ],
+        "cta": "ابدأ مع المستشار",
+        "url": SITE + "/app",
+    },
+    "broker": {
+        "lead": "أهلاً بيك في مجتمع بروكرز Homzy — كل أدوات شغلك في مكان واحد.",
+        "points": [
+            ("🏠", "إعلاناتك", "انشر وحداتك وخليها توصل لعملاء بيدوّروا فعلاً."),
+            ("📇", "CRM لعملائك", "تابع العملاء والصفقات والمهام والمعاينات من غير ما حاجة تقع منك."),
+            ("🤝", "مجتمع البروكرز", "طلبات ووحدات من بروكرز تانيين، وتعاون على الصفقات."),
+        ],
+        "cta": "ادخل على حسابك",
+        "url": SITE + "/my-listings",
+    },
+}
+
+
+def welcome_email_html(name: str, role: str) -> tuple[str, str, str]:
+    """Return (subject, html, plain text) of the Arabic welcome email."""
+    w = _WELCOME["broker" if role == "broker" else "user"]
+    first = (name or "").strip().split(" ")[0] if name else ""
+    hello = f"أهلاً {first} 👋" if first else "أهلاً بيك 👋"
+    subject = "أهلاً بيك في Homzy 🏡"
+    rows = "".join(
+        f'<tr><td style="padding:10px 0;vertical-align:top;font-size:22px;width:40px">{ic}</td>'
+        f'<td style="padding:10px 0"><b style="color:#0D1B2A">{t}</b><br>'
+        f'<span style="color:#4b5563;font-size:14px">{d}</span></td></tr>'
+        for ic, t, d in w["points"]
+    )
+    html = f"""<div dir="rtl" style="background:#f4f6fb;padding:24px 12px">
+<div style="font-family:Tahoma,Arial,sans-serif;max-width:540px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;text-align:right;line-height:1.8;color:#0D1B2A">
+  <div style="background:#0D1B2A;padding:22px 24px;color:#ffffff;font-size:22px;font-weight:bold">Homzy</div>
+  <div style="padding:26px 24px">
+    <h2 style="margin:0 0 8px;color:#2563EB">{hello}</h2>
+    <p style="margin:0 0 14px">{w["lead"]}</p>
+    <table role="presentation" style="width:100%;border-collapse:collapse">{rows}</table>
+    <p style="text-align:center;margin:26px 0 8px">
+      <a href="{w["url"]}" style="background:#2563EB;color:#ffffff;padding:13px 34px;border-radius:12px;text-decoration:none;font-weight:bold;display:inline-block">{w["cta"]}</a>
+    </p>
+  </div>
+  <div style="border-top:1px solid #e5e7eb;padding:14px 24px;font-size:12px;color:#9ca3af">
+    وصلتك الرسالة دي لأنك عملت حساب على Homzy. محتاج مساعدة؟ رُد على الإيميل ده وهنرد عليك.<br>
+    Homzy — سمسارك الذكي · <a href="{SITE}" style="color:#9ca3af">homzy-ai.com</a>
+  </div>
+</div></div>"""
+    text = "\n".join(
+        [hello, "", w["lead"], ""]
+        + [f"- {t}: {d}" for _, t, d in w["points"]]
+        + ["", f'{w["cta"]}: {w["url"]}', "", "Homzy — homzy-ai.com"]
+    )
+    return subject, html, text
+
+
+def send_welcome_email(to: str, name: str, role: str) -> bool:
+    if not (config.SMTP_HOST and config.SMTP_USER and config.SMTP_PASS and to):
+        return False
+    from email.message import EmailMessage
+    from email.utils import formataddr
+
+    subject, html, text = welcome_email_html(name, role)
+    sender = config.LEAD_NOTIFY_FROM or config.SMTP_USER
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = formataddr(("Homzy", sender))
+    msg["To"] = to
+    msg["Reply-To"] = sender
+    msg.set_content(text)
+    msg.add_alternative(html, subtype="html")
+    return _smtp_send(msg)
+
+
+def _rpc(fn: str, token: str) -> Any:
+    import requests
+
+    r = requests.post(
+        config.SUPABASE_URL.rstrip("/") + "/rest/v1/rpc/" + fn,
+        headers={"apikey": config.SUPABASE_KEY, "Authorization": "Bearer " + token,
+                 "Content-Type": "application/json"},
+        json={}, timeout=10,
+    )
+    return r.json() if r.ok and r.content else None
+
+
+def handle_welcome(token: str) -> dict[str, Any]:
+    """Send the signed-in user's welcome email — once ever (claimed in the DB).
+    Legacy phone accounts (p20…@homzy.app) have no real inbox and are skipped."""
+    if not token or not config.SUPABASE_URL:
+        return {"ok": False, "error": "not_authenticated"}
+    try:
+        claim = _rpc("claim_welcome_email", token) or {}
+    except Exception:
+        return {"ok": False, "error": "claim_failed"}
+    if not claim.get("ok"):
+        return {"ok": False, "error": claim.get("error") or "not_eligible"}
+    to = (claim.get("email") or "").strip()
+    if not to or to.lower().endswith("@homzy.app"):
+        return {"ok": True, "sent": False, "reason": "no_inbox"}
+    sent = send_welcome_email(to, claim.get("name") or "", claim.get("role") or "user")
+    if not sent:
+        try:
+            _rpc("release_welcome_email", token)
+        except Exception:
+            pass
+    return {"ok": True, "sent": sent}
 
 
 def handle_lead_contact(token: str, context: str, message: str, lang: str) -> dict[str, Any]:
